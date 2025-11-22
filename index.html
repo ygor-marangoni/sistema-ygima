@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ygima Gestão de Aluguéis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>">
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon" id="brand-icon">🏠</span>
+        <div>
+          <p class="brand-title">Ygima</p>
+          <p class="brand-subtitle">Gestão de Aluguéis</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-link active" data-section="dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</button>
+        <button class="nav-link" data-section="imoveis"><i data-lucide="home"></i>Imóveis</button>
+        <button class="nav-link" data-section="inquilinos"><i data-lucide="users"></i>Inquilinos</button>
+        <button class="nav-link" data-section="contratos"><i data-lucide="file-text"></i>Contratos</button>
+        <button class="nav-link" data-section="recebimentos"><i data-lucide="wallet"></i>Recebimentos</button>
+        <button class="nav-link" data-section="despesas"><i data-lucide="trending-down"></i>Despesas</button>
+        <button class="nav-link" data-section="contas"><i data-lucide="droplets"></i>Contas & Tributos</button>
+        <button class="nav-link" data-section="config"><i data-lucide="settings"></i>Configurações</button>
+      </nav>
+      <div class="sidebar-footer">
+        <p class="muted" style="text-align: center;">Feito com ❣️ para Dalvinha!</p>
+      </div>
+    </aside>
+    <div class="mobile-overlay hidden" id="mobile-overlay"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon menu-toggle" id="menu-toggle" aria-label="Abrir menu"><i data-lucide="menu"></i></button>
+          <div>
+            <p class="eyebrow" id="app-crumb">Ygima Gestão de Aluguéis</p>
+            <h1 class="title" id="page-title">Painel Geral</h1>
+            <p class="muted small" id="page-subtitle">Resumo e atalhos principais.</p>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <button class="ghost" id="easy-mode-toggle"><i data-lucide="sparkles"></i>Modo fácil</button>
+          <div class="pill" id="current-month"></div>
+          <div class="pill muted" id="today-date"></div>
+        </div>
+      </header>
+
+      <section class="section" id="dashboard-section">
+        <div class="card helper-card" id="helper-card">
+
+          <div class="grid cards" id="dashboard-cards"></div>
+
+          <div class="grid charts">
+            <div class="card">
+              <div class="card-head">
+                <h3>Recebimentos por mês</h3>
+                <span class="badge">Últimos 6-12 meses</span>
+              </div>
+              <canvas id="chart-recebimentos"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Composição de despesas</h3>
+                <span class="badge">Por categoria</span>
+              </div>
+              <canvas id="chart-despesas"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Próximos vencimentos</h3>
+              <div class="filter-group">
+                <button class="ghost small" id="btnProximos7">7 dias</button>
+                <button class="ghost small" id="btnProximos15" aria-pressed="true">15 dias</button>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Contrato</th>
+                    <th>Imóvel</th>
+                    <th>Inquilino</th>
+                    <th>Referência</th>
+                    <th>Vencimento</th>
+                    <th>Status</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="lista-proximos"></tbody>
+              </table>
+            </div>
+          </div>
+      </section>
+
+      <section class="section hidden" id="imoveis-section">
+        <div class="section-head">
+          <p class="section-note">Gerencie imóveis e IPTU. Use o campo de busca ou clique em “Novo imóvel”.</p>
+          <button class="primary" id="novo-imovel"><i data-lucide="plus"></i>Novo imóvel</button>
+        </div>
+        <div class="filters">
+          <input type="search" id="busca-imovel" placeholder="Buscar por nome ou endereço">
+          <select id="filtro-tipo-imovel">
+            <option value="">Tipo</option>
+            <option>Apartamento</option>
+            <option>Casa</option>
+            <option>Sala comercial</option>
+            <option>Galpão</option>
+            <option>Terreno</option>
+          </select>
+          <select id="filtro-situacao-imovel">
+            <option value="">Situação</option>
+            <option>Ativo</option>
+            <option>Inativo</option>
+          </select>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Tipo</th>
+                <th>Valor base</th>
+                <th>Situação</th>
+                <th>Reajuste</th>
+                <th>IPTU</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabela-imoveis"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section hidden" id="inquilinos-section">
+        <div class="section-head">
+          <p class="section-note">Cadastre inquilinos e mantenha contatos organizados.</p>
+          <button class="primary" id="novo-inquilino"><i data-lucide="plus"></i>Novo inquilino</button>
+        </div>
+        <div class="filters">
+          <input type="search" id="busca-inquilino" placeholder="Buscar por nome">
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>CPF/CNPJ</th>
+                <th>Telefone</th>
+                <th>E-mail</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabela-inquilinos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section hidden" id="contratos-section">
+        <div class="section-head">
+          <p class="section-note">Relacione imóveis e inquilinos e configure vencimento/repasse.</p>
+          <button class="primary" id="novo-contrato"><i data-lucide="plus"></i>Novo contrato</button>
+        </div>
+        <div class="filters">
+          <select id="filtro-situacao-contrato">
+            <option value="">Todos</option>
+            <option>Ativo</option>
+            <option>Encerrado</option>
+          </select>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Imóvel</th>
+                <th>Inquilino</th>
+                <th>Valor</th>
+                <th>Vencimento</th>
+                <th>Situação</th>
+                <th>Repasse</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabela-contratos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section hidden" id="recebimentos-section">
+        <div class="section-head">
+          <p class="section-note">Acompanhe aluguéis do mês, marque pagamento e filtre por status.</p>
+          <div class="button-group">
+            <button class="ghost" id="novo-recebimento"><i data-lucide="plus"></i>Novo lançamento</button>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="date-range">
+            <label class="compact-label">De:
+              <input type="date" id="filtro-data-inicio-recebimento" aria-label="Data inicial de recebimento">
+            </label>
+            <label class="compact-label">Até:
+              <input type="date" id="filtro-data-fim-recebimento" aria-label="Data final de recebimento">
+            </label>
+          </div>
+          <select id="filtro-status-recebimento">
+            <option value="">Status</option>
+            <option>Em aberto</option>
+            <option>Pago</option>
+            <option>Atrasado</option>
+          </select>
+          <select id="filtro-imovel-recebimento"></select>
+          <select id="filtro-inquilino-recebimento"></select>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Contrato</th>
+                <th>Imóvel</th>
+                <th>Inquilino</th>
+                <th>Referência</th>
+                <th>Vencimento</th>
+                <th>Status</th>
+                <th>Valor</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabela-recebimentos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section hidden" id="despesas-section">
+        <div class="section-head">
+          <p class="section-note">Filtre por período e categoria para ver suas despesas.</p>
+          <button class="primary" id="nova-despesa"><i data-lucide="plus"></i>Nova despesa</button>
+        </div>
+        <div class="filters">
+          <div class="date-range">
+            <label class="compact-label">De:
+              <input type="date" id="filtro-data-inicio-despesa" aria-label="Data inicial da despesa">
+            </label>
+            <label class="compact-label">Até:
+              <input type="date" id="filtro-data-fim-despesa" aria-label="Data final da despesa">
+            </label>
+          </div>
+          <select id="filtro-categoria-despesa">
+            <option value="">Categoria</option>
+            <option>Água</option>
+            <option>Luz</option>
+            <option>IPTU</option>
+            <option>Manutenção</option>
+            <option>Honorários</option>
+            <option>Imposto</option>
+            <option>Outros</option>
+          </select>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Valor</th>
+                <th>Data</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabela-despesas"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section hidden" id="contas-section">
+        <div class="section-head">
+          <p class="section-note">Cadastre e consulte contas de água, luz e IPTU por imóvel.</p>
+          <div class="button-group">
+            <button class="ghost" id="nova-agua"><i data-lucide="droplet"></i>Nova conta de água</button>
+            <button class="ghost" id="nova-luz"><i data-lucide="zap"></i>Nova conta de luz</button>
+            <button class="ghost" id="novo-iptu"><i data-lucide="map-pin"></i>Novo IPTU</button>
+          </div>
+        </div>
+        <div class="filters">
+          <select id="filtro-imovel-conta"></select>
+        </div>
+        <div class="grid two-cols">
+          <div class="card">
+            <div class="card-head">
+              <h3>Contas de Água</h3>
+            </div>
+            <div class="table-wrapper small">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Imóvel</th>
+                    <th>Matrícula</th>
+                    <th>Concessionária</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-agua"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>Contas de Luz</h3>
+            </div>
+            <div class="table-wrapper small">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Imóvel</th>
+                    <th>Matrícula</th>
+                    <th>Concessionária</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-luz"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Registros de IPTU</h3>
+          </div>
+          <div class="table-wrapper small">
+            <table>
+              <thead>
+                <tr>
+                  <th>Imóvel</th>
+                  <th>Inscrição</th>
+                  <th>Município</th>
+                  <th>Valor anual</th>
+                  <th>Ano ref.</th>
+                  <th>Vencimento</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tabela-iptu"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section hidden" id="config-section">
+        <div class="section-head">
+          <p class="section-note">Altere nome, taxa padrão e limpe todos os dados, se necessário.</p>
+        </div>
+        <form class="card form" id="form-config">
+          <div class="form-grid">
+            <label>Nome da empresa
+              <input type="text" id="config-nome" required>
+            </label>
+            <label>Taxa da imobiliária (%) padrão
+              <input type="number" id="config-taxa" min="0" step="0.1">
+            </label>
+            <label>Dia padrão de vencimento
+              <input type="number" id="config-vencimento" min="1" max="28">
+            </label>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">Salvar</button>
+            <button type="button" class="danger ghost" id="limpar-dados">Limpar todos os dados</button>
+            <button type="button" class="ghost" id="btn-backup-exportar"><i data-lucide="download"></i>Exportar backup</button>
+            <button type="button" class="ghost" id="btn-backup-importar"><i data-lucide="upload"></i>Importar backup</button>
+            <button type="button" class="ghost" id="btn-backup-salvar"><i data-lucide="save"></i>Salvar cópia local</button>
+            <button type="button" class="ghost" id="btn-backup-restaurar"><i data-lucide="rotate-ccw"></i>Restaurar cópia local</button>
+            <input type="file" id="input-backup" accept=".json,application/json" class="hidden">
+          </div>
+          <p class="muted small">Essa ação limpa localStorage. Use com cuidado.</p>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modal-title">Novo</h3>
+        <button class="icon" id="modal-close" aria-label="Fechar"><i data-lucide="x"></i></button>
+      </div>
+      <form id="modal-form" class="form"></form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
