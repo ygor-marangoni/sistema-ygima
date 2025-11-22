@@ -403,7 +403,7 @@ function openImovelModal(id) {
         <option ${!imovel || imovel?.situacao === 'Ativo' ? 'selected' : ''}>Ativo</option>
         <option ${imovel?.situacao === 'Inativo' ? 'selected' : ''}>Inativo</option>
       </select></label>
-      <label>Data do último reajuste (opcional)<input type="text" name="dataReajuste" value="${imovel?.dataReajuste || ''}" placeholder="Digite se precisar"></label>
+      <label>Data do último reajuste <input type="text" name="dataReajuste" value="${imovel?.dataReajuste || ''}" placeholder="Digite se precisar"></label>
       <label>% de reajuste aplicado<input type="number" name="percentualReajuste" min="0" step="0.1" value="${imovel?.percentualReajuste || ''}"></label>
       <label>Valor anual do IPTU<input type="number" name="valorIPTU" min="0" step="0.01" value="${imovel?.valorIPTU || ''}"></label>
     </div>

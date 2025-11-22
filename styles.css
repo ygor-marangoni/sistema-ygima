@@ -39,6 +39,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
 }
 
 .brand {
@@ -51,7 +54,10 @@ body {
 }
 
 .brand-icon {
-  font-size: 20px;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
 }
 
 .brand-title {
@@ -70,6 +76,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .nav-link {
@@ -214,6 +223,10 @@ body {
 
 .charts {
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.charts canvas#chart-despesas {
+  max-height: 260px;
 }
 
 .grid {
@@ -633,6 +646,7 @@ body.sidebar-open .sidebar {
     transform: translateX(-100%);
     z-index: 10;
     overflow-y: auto;
+    height: 100vh;
   }
 
   .brand {
